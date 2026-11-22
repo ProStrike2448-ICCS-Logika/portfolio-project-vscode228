@@ -10,6 +10,13 @@ class CustomUser(AbstractUser):
 
 
 class Resume(models.Model):
+    user = models.ForeignKey(
+        CustomUser,
+        on_delete=models.CASCADE,
+        related_name="resumes",
+        null=True,
+        blank=True,
+    )
     title = models.CharField(max_length=100)
     full_name = models.CharField(max_length=100)
     profession = models.CharField(max_length=100)
@@ -24,6 +31,13 @@ class Resume(models.Model):
 
 
 class Experience(models.Model):
+    resume = models.ForeignKey(
+        Resume,
+        on_delete=models.CASCADE,
+        related_name="experiences",
+        null=True,
+        blank=True,
+    )
     company = models.CharField(max_length=100)
     position = models.CharField(max_length=100)
     description = models.TextField(blank=True)
@@ -35,6 +49,13 @@ class Experience(models.Model):
 
 
 class Education(models.Model):
+    resume = models.ForeignKey(
+        Resume,
+        on_delete=models.CASCADE,
+        related_name="education",
+        null=True,
+        blank=True,
+    )
     institution = models.CharField(max_length=100)
     degree = models.CharField(max_length=100)
     field_of_study = models.CharField(max_length=100)
@@ -46,6 +67,9 @@ class Education(models.Model):
 
 
 class Skill(models.Model):
+    resume = models.ForeignKey(
+        Resume, on_delete=models.CASCADE, related_name="skills", null=True, blank=True
+    )
     name = models.CharField(max_length=100)
     level = models.CharField(max_length=50)
 
