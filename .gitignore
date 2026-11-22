@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+_MACOSX/
+.vscode/
+.idea/
+
+.DS_Store
+
+*.zip
