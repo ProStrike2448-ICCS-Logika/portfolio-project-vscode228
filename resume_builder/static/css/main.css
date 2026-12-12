@@ -1,49 +1,154 @@
 :root {
     --bs-body-font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --accent-color: #4f46e5;
+    --accent-color-dark: #4338ca;
+    --accent-color-soft: #eef2ff;
+    --bs-link-color: #4f46e5;
+    --bs-link-color-rgb: 79, 70, 229;
+    --bs-link-hover-color: #4338ca;
+    --bs-link-hover-color-rgb: 67, 56, 202;
+    --bs-primary: #4f46e5;
+    --bs-primary-rgb: 79, 70, 229;
 }
 
 body {
-    background-color: #f8f9fa;
+    background-color: #f5f6f8;
 }
 
-/* ===== Форми ===== */
+/* ===== Шапка ===== */
+
+.site-navbar {
+    background-color: #1f2937 !important;
+}
+
+/* ===== Кнопки ===== */
+
+.btn-primary {
+    --bs-btn-bg: #4f46e5;
+    --bs-btn-border-color: #4f46e5;
+    --bs-btn-hover-bg: #4338ca;
+    --bs-btn-hover-border-color: #4338ca;
+    --bs-btn-active-bg: #3730a3;
+    --bs-btn-active-border-color: #3730a3;
+    --bs-btn-disabled-bg: #4f46e5;
+    --bs-btn-disabled-border-color: #4f46e5;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #4f46e5;
+    --bs-btn-border-color: #4f46e5;
+    --bs-btn-hover-bg: #4f46e5;
+    --bs-btn-hover-border-color: #4f46e5;
+    --bs-btn-active-bg: #4338ca;
+    --bs-btn-active-border-color: #4338ca;
+}
+
+/* ===== Пагінація ===== */
+
+.page-link {
+    color: #4f46e5;
+}
+
+.page-link:hover {
+    color: #4338ca;
+    background-color: #eef2ff;
+}
+
+.page-item.active .page-link {
+    color: #ffffff;
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+}
+
+/* ===== Картка форми ===== */
 
 .django-form-container {
-    max-width: 420px;
-    margin: 0 auto;
+    max-width: 480px;
+    margin: 40px auto;
+    padding: 32px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
+
+.django-form-container h1 {
+    margin: 0 0 24px;
+    font-size: 1.6rem;
+    font-weight: 600;
+    text-align: center;
+    color: #1f2937;
+}
+
+/* ===== Рядки форми ===== */
 
 .django-form-container form p {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-bottom: 12px;
+    gap: 6px;
+    margin: 0 0 18px;
 }
 
 .django-form-container label {
     font-size: 0.9rem;
+    font-weight: 500;
+    color: #374151;
 }
 
+/* ===== Поля вводу ===== */
+
 .django-form-container input[type="text"],
+.django-form-container input[type="number"],
 .django-form-container input[type="email"],
+.django-form-container input[type="date"],
 .django-form-container input[type="password"],
 .django-form-container select,
 .django-form-container textarea {
     width: 100%;
-    padding: 8px 12px;
-    border: 1px solid #ced4da;
-    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: #111827;
+    background: #f9fafb;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
+
+.django-form-container textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.django-form-container input:focus,
+.django-form-container select:focus,
+.django-form-container textarea:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+/* ===== Підказки та помилки ===== */
 
 .django-form-container .helptext {
     font-size: 0.8rem;
-    color: #6c757d;
+    color: #6b7280;
 }
 
 .django-form-container .errorlist {
+    margin: 0 0 6px;
     padding: 0;
-    margin: 0 0 4px;
     list-style: none;
     font-size: 0.85rem;
-    color: #dc3545;
+    color: #dc2626;
+}
+
+/* ===== Мобільні пристрої ===== */
+
+@media (max-width: 520px) {
+    .django-form-container {
+        margin: 20px 12px;
+        padding: 24px 18px;
+    }
 }

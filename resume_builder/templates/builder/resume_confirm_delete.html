@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Видалення резюме — Конструктор резюме{% endblock %}
+
+{% block content %}
+    <div class="django-form-container">
+        <h1>Видалення резюме</h1>
+
+        <p>Ви впевнені, що хочете видалити «{{ resume.title }}»?</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Видалити</button>
+            <a class="btn btn-outline-secondary" href="{% url 'builder:resume_detail' resume.pk %}">
+                Скасувати
+            </a>
+        </form>
+    </div>
+{% endblock %}

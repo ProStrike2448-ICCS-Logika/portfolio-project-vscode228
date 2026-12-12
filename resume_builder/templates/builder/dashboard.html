@@ -10,24 +10,22 @@
         Освіта: {{ education_count }} · Навички: {{ skill_count }}
     </p>
 
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a class="btn btn-primary" href="{% url 'builder:resume_create' %}">Створити резюме</a>
+        <a class="btn btn-outline-primary" href="{% url 'builder:resume_list' %}">Мої резюме</a>
+    </div>
+
     <h2 class="h5 mb-3">Останні резюме</h2>
     {% if recent_resumes %}
         <ul class="list-group list-group-flush mb-4">
             {% for resume in recent_resumes %}
                 <li class="list-group-item px-0">
-                    {{ resume.title }} <span class="text-body-secondary">— {{ resume.profession }}</span>
+                    <a href="{% url 'builder:resume_detail' resume.pk %}">{{ resume.title }}</a>
+                    <span class="text-body-secondary">— {{ resume.profession }}</span>
                 </li>
             {% endfor %}
         </ul>
     {% else %}
         <p class="text-body-secondary">Резюме ще немає.</p>
     {% endif %}
-
-    <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-primary" href="{% url 'custom_auth:profile' %}">Особистий кабінет</a>
-        <form method="post" action="{% url 'custom_auth:logout' %}" class="m-0">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-outline-secondary">Вийти</button>
-        </form>
-    </div>
 {% endblock %}

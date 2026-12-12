@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ resume.title }} — Конструктор резюме{% endblock %}
+
+{% block content %}
+    <h1 class="h4 mb-1">{{ resume.title }}</h1>
+    <p class="text-body-secondary">{{ resume.profession }}</p>
+
+    <dl class="row">
+        <dt class="col-sm-3 text-body-secondary">ПІБ</dt>
+        <dd class="col-sm-9">{{ resume.full_name }}</dd>
+
+        <dt class="col-sm-3 text-body-secondary">Телефон</dt>
+        <dd class="col-sm-9">{{ resume.phone|default:"—" }}</dd>
+
+        <dt class="col-sm-3 text-body-secondary">Електронна пошта</dt>
+        <dd class="col-sm-9">{{ resume.email|default:"—" }}</dd>
+    </dl>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{% url 'builder:resume_update' resume.pk %}" class="btn btn-outline-primary">
+            Редагувати
+        </a>
+        <a href="{% url 'builder:resume_delete' resume.pk %}" class="btn btn-danger">
+            Видалити
+        </a>
+        <a href="{% url 'builder:resume_list' %}" class="btn btn-outline-secondary">Назад</a>
+    </div>
+
+    <h2 class="h5">Досвід роботи</h2>
+    <ul class="list-group mb-2">
+        {% for experience in resume.experiences.all %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-semibold">{{ experience.position }}</div>
+                    <div class="text-body-secondary small">
+                        {{ experience.company }}{% if experience.period %} · {{ experience.period }}{% endif %}
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'builder:experience_update' experience.pk %}"
+                       class="btn btn-sm btn-outline-primary">Редагувати</a>
+                    <a href="{% url 'builder:experience_delete' experience.pk %}"
+                       class="btn btn-sm btn-danger">Видалити</a>
+                </div>
+            </li>
+        {% empty %}
+            <li class="list-group-item text-body-secondary">Досвіду ще немає.</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'builder:experience_create' resume.pk %}"
+       class="btn btn-sm btn-outline-primary mb-4">Додати досвід</a>
+
+    <h2 class="h5">Освіта</h2>
+    <ul class="list-group mb-2">
+        {% for education in resume.education.all %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-semibold">{{ education.institution }}</div>
+                    <div class="text-body-secondary small">
+                        {{ education.degree }}, {{ education.field_of_study }}
+                        {% if education.period %} · {{ education.period }}{% endif %}
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'builder:education_update' education.pk %}"
+                       class="btn btn-sm btn-outline-primary">Редагувати</a>
+                    <a href="{% url 'builder:education_delete' education.pk %}"
+                       class="btn btn-sm btn-danger">Видалити</a>
+                </div>
+            </li>
+        {% empty %}
+            <li class="list-group-item text-body-secondary">Освіти ще немає.</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'builder:education_create' resume.pk %}"
+       class="btn btn-sm btn-outline-primary mb-4">Додати освіту</a>
+
+    <h2 class="h5">Навички</h2>
+    <ul class="list-group mb-2">
+        {% for skill in resume.skills.all %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="fw-semibold">{{ skill.name }}</span>
+                    <span class="badge text-bg-secondary">{{ skill.level }}</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'builder:skill_update' skill.pk %}"
+                       class="btn btn-sm btn-outline-primary">Редагувати</a>
+                    <a href="{% url 'builder:skill_delete' skill.pk %}"
+                       class="btn btn-sm btn-danger">Видалити</a>
+                </div>
+            </li>
+        {% empty %}
+            <li class="list-group-item text-body-secondary">Навичок ще немає.</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'builder:skill_create' resume.pk %}"
+       class="btn btn-sm btn-outline-primary">Додати навичку</a>
+{% endblock %}

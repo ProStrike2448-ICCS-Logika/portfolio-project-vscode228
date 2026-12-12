@@ -77,3 +77,134 @@ class DashboardViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["resume_count"], 0)
         self.assertNotContains(response, "Чуже резюме")
+
+
+class ResumeCrudTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="owner",
+            email="owner@example.com",
+            password="StrongPass123",
+        )
+        self.other = User.objects.create_user(
+            username="other",
+            email="other@example.com",
+            password="StrongPass123",
+        )
+        self.client.force_login(self.user)
+
+    def create_resume(self, user=None, title="Моє резюме"):
+        return Resume.objects.create(
+            user=user or self.user,
+            title=title,
+            full_name="Іван Петренко",
+            profession="Python-розробник",
+        )
+
+    def test_create_resume_assigns_current_user(self):
+        response = self.client.post(
+            reverse("builder:resume_create"),
+            {
+                "title": "Нове резюме",
+                "full_name": "Іван Петренко",
+                "profession": "Python-розробник",
+                "phone": "",
+                "email": "",
+            },
+        )
+
+        resume = Resume.objects.get(title="Нове резюме")
+        self.assertEqual(resume.user, self.user)
+        self.assertRedirects(response, resume.get_absolute_url())
+
+    def test_list_shows_only_own_resumes(self):
+        self.create_resume(title="Моє резюме")
+        self.create_resume(user=self.other, title="Чуже резюме")
+
+        response = self.client.get(reverse("builder:resume_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Моє резюме")
+        self.assertNotContains(response, "Чуже резюме")
+
+    def test_detail_of_foreign_resume_returns_404(self):
+        resume = self.create_resume(user=self.other, title="Чуже резюме")
+
+        response = self.client.get(
+            reverse("builder:resume_detail", kwargs={"pk": resume.pk})
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_update_own_resume(self):
+        resume = self.create_resume(title="Стара назва")
+
+        response = self.client.post(
+            reverse("builder:resume_update", kwargs={"pk": resume.pk}),
+            {
+                "title": "Нова назва",
+                "full_name": "Іван Петренко",
+                "profession": "Python-розробник",
+                "phone": "",
+                "email": "",
+            },
+        )
+
+        resume.refresh_from_db()
+        self.assertEqual(resume.title, "Нова назва")
+        self.assertRedirects(response, resume.get_absolute_url())
+
+    def test_delete_own_resume(self):
+        resume = self.create_resume()
+
+        response = self.client.post(
+            reverse("builder:resume_delete", kwargs={"pk": resume.pk})
+        )
+
+        self.assertFalse(Resume.objects.filter(pk=resume.pk).exists())
+        self.assertRedirects(response, reverse("builder:resume_list"))
+
+    def test_add_experience_to_own_resume(self):
+        resume = self.create_resume()
+
+        response = self.client.post(
+            reverse("builder:experience_create", kwargs={"resume_pk": resume.pk}),
+            {
+                "company": "Acme",
+                "position": "Розробник",
+                "description": "",
+                "period": "",
+            },
+        )
+
+        self.assertEqual(resume.experiences.count(), 1)
+        self.assertRedirects(response, resume.get_absolute_url())
+
+    def test_cannot_add_experience_to_foreign_resume(self):
+        resume = self.create_resume(user=self.other, title="Чуже резюме")
+
+        response = self.client.post(
+            reverse("builder:experience_create", kwargs={"resume_pk": resume.pk}),
+            {
+                "company": "Acme",
+                "position": "Розробник",
+                "description": "",
+                "period": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(Experience.objects.count(), 0)
+
+    def test_delete_experience_returns_to_resume(self):
+        resume = self.create_resume()
+        experience = Experience.objects.create(
+            resume=resume, company="Acme", position="Розробник"
+        )
+
+        response = self.client.post(
+            reverse("builder:experience_delete", kwargs={"pk": experience.pk})
+        )
+
+        self.assertFalse(Experience.objects.filter(pk=experience.pk).exists())
+        self.assertRedirects(response, resume.get_absolute_url())

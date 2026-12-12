@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 
 
 class Resume(models.Model):
@@ -23,6 +24,9 @@ class Resume(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse("builder:resume_detail", kwargs={"pk": self.pk})
 
 
 class Experience(models.Model):
