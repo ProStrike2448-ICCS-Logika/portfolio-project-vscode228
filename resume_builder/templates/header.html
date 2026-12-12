@@ -1,0 +1,20 @@
+<nav class="navbar navbar-expand navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'builder:dashboard' %}">Конструктор резюме</a>
+
+        <div class="d-flex align-items-center gap-2">
+            {% if user.is_authenticated %}
+                <a class="btn btn-sm btn-outline-light" href="{% url 'custom_auth:profile' %}">
+                    {{ user.username }}
+                </a>
+                <form method="post" action="{% url 'custom_auth:logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-warning">Вийти</button>
+                </form>
+            {% else %}
+                <a class="btn btn-sm btn-outline-light" href="{% url 'custom_auth:login' %}">Вхід</a>
+                <a class="btn btn-sm btn-warning" href="{% url 'custom_auth:register' %}">Реєстрація</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

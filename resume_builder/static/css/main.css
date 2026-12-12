@@ -1,0 +1,49 @@
+:root {
+    --bs-body-font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+body {
+    background-color: #f8f9fa;
+}
+
+/* ===== Форми ===== */
+
+.django-form-container {
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+.django-form-container form p {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.django-form-container label {
+    font-size: 0.9rem;
+}
+
+.django-form-container input[type="text"],
+.django-form-container input[type="email"],
+.django-form-container input[type="password"],
+.django-form-container select,
+.django-form-container textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+}
+
+.django-form-container .helptext {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.django-form-container .errorlist {
+    padding: 0;
+    margin: 0 0 4px;
+    list-style: none;
+    font-size: 0.85rem;
+    color: #dc3545;
+}

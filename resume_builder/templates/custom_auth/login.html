@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Вхід — Конструктор резюме{% endblock %}
+
+{% block content %}
+    <div class="django-form-container">
+        <h1 class="h4 mb-4">Вхід</h1>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary w-100">Увійти</button>
+        </form>
+
+        <p class="mt-3 mb-0 text-body-secondary">
+            Немає облікового запису?
+            <a href="{% url 'custom_auth:register' %}">Реєстрація</a>
+        </p>
+    </div>
+{% endblock %}

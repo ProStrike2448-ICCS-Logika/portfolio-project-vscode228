@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Панель — Конструктор резюме{% endblock %}
+
+{% block content %}
+    <h1 class="h4 mb-3">Вітаємо, {{ user.username }}!</h1>
+
+    <p class="text-body-secondary mb-4">
+        Резюме: {{ resume_count }} · Досвід роботи: {{ experience_count }} ·
+        Освіта: {{ education_count }} · Навички: {{ skill_count }}
+    </p>
+
+    <h2 class="h5 mb-3">Останні резюме</h2>
+    {% if recent_resumes %}
+        <ul class="list-group list-group-flush mb-4">
+            {% for resume in recent_resumes %}
+                <li class="list-group-item px-0">
+                    {{ resume.title }} <span class="text-body-secondary">— {{ resume.profession }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-body-secondary">Резюме ще немає.</p>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="{% url 'custom_auth:profile' %}">Особистий кабінет</a>
+        <form method="post" action="{% url 'custom_auth:logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary">Вийти</button>
+        </form>
+    </div>
+{% endblock %}
