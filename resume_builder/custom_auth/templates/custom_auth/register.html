@@ -1,0 +1,18 @@
+{% extends "custom_auth/base.html" %}
+
+{% block title %}Реєстрація{% endblock %}
+
+{% block content %}
+    <h1>Реєстрація</h1>
+
+    <form method="post" class="form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Створити обліковий запис</button>
+    </form>
+
+    <p class="muted">
+        Вже маєте обліковий запис?
+        <a href="{% url 'custom_auth:login' %}">Увійти</a>
+    </p>
+{% endblock %}

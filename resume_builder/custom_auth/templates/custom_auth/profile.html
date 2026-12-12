@@ -1,0 +1,27 @@
+{% extends "custom_auth/base.html" %}
+
+{% block title %}Особистий кабінет{% endblock %}
+
+{% block content %}
+    <h1>Особистий кабінет</h1>
+
+    <dl class="profile-list">
+        <dt>Логін</dt>
+        <dd>{{ user.username }}</dd>
+
+        <dt>Електронна пошта</dt>
+        <dd>{{ user.email|default:"—" }}</dd>
+
+        <dt>Ім'я та прізвище</dt>
+        <dd>{{ user.get_full_name|default:"—" }}</dd>
+
+        <dt>Дата реєстрації</dt>
+        <dd>{{ user.date_joined|date:"d.m.Y H:i" }}</dd>
+    </dl>
+
+    {% if user.is_staff %}
+        <p class="muted">
+            <a href="{% url 'admin:index' %}">Перейти до панелі адміністрування</a>
+        </p>
+    {% endif %}
+{% endblock %}

@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "builder",
+    "custom_auth",
 ]
 
 MIDDLEWARE = [
@@ -103,9 +104,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'uk'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Europe/Kyiv'
 
 USE_I18N = True
 
@@ -135,4 +136,8 @@ MAILERS = {
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-AUTH_USER_MODEL = "builder.CustomUser"
+AUTH_USER_MODEL = "custom_auth.CustomUser"
+
+LOGIN_URL = "custom_auth:login"
+LOGIN_REDIRECT_URL = "custom_auth:profile"
+LOGOUT_REDIRECT_URL = "custom_auth:login"

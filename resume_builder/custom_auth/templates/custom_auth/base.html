@@ -1,0 +1,209 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Обліковий запис{% endblock %} — Конструктор резюме</title>
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --accent: #2563eb;
+            --accent-dark: #1d4ed8;
+            --border: #e5e7eb;
+            --danger: #dc2626;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            background: linear-gradient(135deg, #eef2ff 0%, var(--bg) 45%, #f8fafc 100%);
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 32px;
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(8px);
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text);
+        }
+        .brand:hover { text-decoration: none; }
+
+        .topbar nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 14px;
+        }
+
+        .topbar form { display: inline; margin: 0; }
+
+        .link-button {
+            border: 0;
+            background: none;
+            padding: 0;
+            font: inherit;
+            color: var(--accent);
+            cursor: pointer;
+        }
+        .link-button:hover { text-decoration: underline; }
+
+        .card {
+            max-width: 460px;
+            margin: 64px auto;
+            padding: 32px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.35);
+        }
+
+        .card h1 {
+            margin: 0 0 24px;
+            font-size: 26px;
+        }
+
+        .form p { margin: 0 0 18px; }
+
+        .form label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form input {
+            width: 100%;
+            padding: 10px 12px;
+            font: inherit;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f9fafb;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .form input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .form .helptext,
+        .form .helptext ul {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .form ul.errorlist {
+            margin: 6px 0 0;
+            padding: 0;
+            list-style: none;
+            color: var(--danger);
+            font-size: 13px;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            margin-top: 8px;
+            padding: 12px 18px;
+            font: inherit;
+            font-weight: 600;
+            color: #fff;
+            background: var(--accent);
+            border: 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn:hover { background: var(--accent-dark); }
+
+        .btn-secondary {
+            color: var(--text);
+            background: #eef2ff;
+        }
+        .btn-secondary:hover { background: #e0e7ff; }
+
+        .muted {
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .messages {
+            margin: 0 0 20px;
+            padding: 12px 16px;
+            list-style: none;
+            font-size: 14px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+        }
+
+        .profile-list {
+            margin: 0 0 24px;
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 10px 16px;
+            font-size: 15px;
+        }
+        .profile-list dt { color: var(--muted); }
+        .profile-list dd { margin: 0; font-weight: 600; }
+
+        @media (max-width: 520px) {
+            .topbar { padding: 14px 18px; }
+            .card { margin: 32px 16px; padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'custom_auth:profile' %}">Конструктор резюме</a>
+        <nav>
+            {% if user.is_authenticated %}
+                <a href="{% url 'custom_auth:profile' %}">{{ user.username }}</a>
+                <form method="post" action="{% url 'custom_auth:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="link-button">Вийти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'custom_auth:login' %}">Вхід</a>
+                <a href="{% url 'custom_auth:register' %}">Реєстрація</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="card">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

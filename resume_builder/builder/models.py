@@ -1,30 +1,25 @@
-from django.contrib.auth.models import AbstractUser
+from django.conf import settings
 from django.db import models
-
-
-class CustomUser(AbstractUser):
-    email = models.EmailField(unique=True)
-
-    def __str__(self):
-        return self.username
 
 
 class Resume(models.Model):
     user = models.ForeignKey(
-        CustomUser,
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="resumes",
         null=True,
         blank=True,
+        verbose_name="Користувач",
     )
-    title = models.CharField(max_length=100)
-    full_name = models.CharField(max_length=100)
-    profession = models.CharField(max_length=100)
-    summary = models.TextField(blank=True)
-    phone = models.CharField(max_length=20, blank=True)
-    email = models.EmailField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    title = models.CharField("Назва", max_length=100)
+    full_name = models.CharField("ПІБ", max_length=100)
+    profession = models.CharField("Професія", max_length=100)
+    phone = models.CharField("Телефон", max_length=20, blank=True)
+    email = models.EmailField("Електронна пошта", blank=True)
+
+    class Meta:
+        verbose_name = "Резюме"
+        verbose_name_plural = "Резюме"
 
     def __str__(self):
         return self.title
@@ -37,12 +32,16 @@ class Experience(models.Model):
         related_name="experiences",
         null=True,
         blank=True,
+        verbose_name="Резюме",
     )
-    company = models.CharField(max_length=100)
-    position = models.CharField(max_length=100)
-    description = models.TextField(blank=True)
-    start_date = models.DateField()
-    end_date = models.DateField(null=True, blank=True)
+    company = models.CharField("Компанія", max_length=100)
+    position = models.CharField("Посада", max_length=100)
+    description = models.TextField("Опис", blank=True)
+    period = models.TextField("Період", blank=True)
+
+    class Meta:
+        verbose_name = "Досвід роботи"
+        verbose_name_plural = "Досвід роботи"
 
     def __str__(self):
         return self.position
@@ -55,12 +54,16 @@ class Education(models.Model):
         related_name="education",
         null=True,
         blank=True,
+        verbose_name="Резюме",
     )
-    institution = models.CharField(max_length=100)
-    degree = models.CharField(max_length=100)
-    field_of_study = models.CharField(max_length=100)
-    start_date = models.DateField()
-    end_date = models.DateField(null=True, blank=True)
+    institution = models.CharField("Навчальний заклад", max_length=100)
+    degree = models.CharField("Ступінь", max_length=100)
+    field_of_study = models.CharField("Спеціальність", max_length=100)
+    period = models.TextField("Період", blank=True)
+
+    class Meta:
+        verbose_name = "Освіта"
+        verbose_name_plural = "Освіта"
 
     def __str__(self):
         return self.institution
@@ -68,10 +71,19 @@ class Education(models.Model):
 
 class Skill(models.Model):
     resume = models.ForeignKey(
-        Resume, on_delete=models.CASCADE, related_name="skills", null=True, blank=True
+        Resume,
+        on_delete=models.CASCADE,
+        related_name="skills",
+        null=True,
+        blank=True,
+        verbose_name="Резюме",
     )
-    name = models.CharField(max_length=100)
-    level = models.CharField(max_length=50)
+    name = models.CharField("Назва", max_length=100)
+    level = models.CharField("Рівень", max_length=50)
+
+    class Meta:
+        verbose_name = "Навичка"
+        verbose_name_plural = "Навички"
 
     def __str__(self):
         return self.name
