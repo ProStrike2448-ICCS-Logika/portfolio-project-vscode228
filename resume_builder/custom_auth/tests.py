@@ -2,6 +2,8 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
+from builder.models import Education, Experience, Resume, Skill
+
 User = get_user_model()
 
 
@@ -269,3 +271,102 @@ class AuthViewsTests(TestCase):
         register_page = self.client.get(reverse("custom_auth:register"))
         self.assertContains(register_page, "Реєстрація")
         self.assertContains(register_page, "Створити обліковий запис")
+
+    def test_profile_shows_current_user_data(self):
+        user = User.objects.create_user(
+            username="carol",
+            email="carol@example.com",
+            first_name="Керол",
+            last_name="Коваленко",
+            password="StrongPass123",
+        )
+        User.objects.create_user(
+            username="dave", email="dave@example.com", password="StrongPass123"
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("custom_auth:profile"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "carol")
+        self.assertContains(response, "carol@example.com")
+        self.assertContains(response, "Керол Коваленко")
+        self.assertNotContains(response, "dave@example.com")
+        self.assertNotContains(response, reverse("admin:index"))
+
+    def test_profile_shows_admin_link_only_for_staff(self):
+        staff = User.objects.create_user(
+            username="admin",
+            email="admin@example.com",
+            password="StrongPass123",
+            is_staff=True,
+        )
+        self.client.force_login(staff)
+
+        response = self.client.get(reverse("custom_auth:profile"))
+
+        self.assertContains(response, reverse("admin:index"))
+
+    def test_protected_pages_redirect_anonymous_users_to_login(self):
+        user = User.objects.create_user(
+            username="owner", email="owner@example.com", password="StrongPass123"
+        )
+        resume = Resume.objects.create(
+            user=user,
+            title="Резюме",
+            full_name="Іван Петренко",
+            profession="Python-розробник",
+        )
+        experience = Experience.objects.create(
+            resume=resume, company="Acme", position="Розробник"
+        )
+        education = Education.objects.create(
+            resume=resume,
+            institution="Університет",
+            degree="Бакалавр",
+            field_of_study="Інженерія програмного забезпечення",
+        )
+        skill = Skill.objects.create(resume=resume, name="Python", level="Високий")
+
+        protected_urls = [
+            reverse("custom_auth:profile"),
+            reverse("builder:dashboard"),
+            reverse("builder:resume_list"),
+            reverse("builder:resume_create"),
+            reverse("builder:resume_detail", kwargs={"pk": resume.pk}),
+            reverse("builder:resume_update", kwargs={"pk": resume.pk}),
+            reverse("builder:resume_delete", kwargs={"pk": resume.pk}),
+            reverse("builder:experience_create", kwargs={"resume_pk": resume.pk}),
+            reverse("builder:experience_update", kwargs={"pk": experience.pk}),
+            reverse("builder:experience_delete", kwargs={"pk": experience.pk}),
+            reverse("builder:education_create", kwargs={"resume_pk": resume.pk}),
+            reverse("builder:education_update", kwargs={"pk": education.pk}),
+            reverse("builder:education_delete", kwargs={"pk": education.pk}),
+            reverse("builder:skill_create", kwargs={"resume_pk": resume.pk}),
+            reverse("builder:skill_update", kwargs={"pk": skill.pk}),
+            reverse("builder:skill_delete", kwargs={"pk": skill.pk}),
+        ]
+        login_url = reverse("custom_auth:login")
+
+        for url in protected_urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertRedirects(response, f"{login_url}?next={url}")
+
+    def test_anonymous_post_cannot_delete_resume(self):
+        user = User.objects.create_user(
+            username="owner", email="owner@example.com", password="StrongPass123"
+        )
+        resume = Resume.objects.create(
+            user=user,
+            title="Резюме",
+            full_name="Іван Петренко",
+            profession="Python-розробник",
+        )
+
+        response = self.client.post(
+            reverse("builder:resume_delete", kwargs={"pk": resume.pk})
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Resume.objects.filter(pk=resume.pk).exists())
