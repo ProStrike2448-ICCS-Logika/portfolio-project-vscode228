@@ -162,6 +162,98 @@ class AuthViewsTests(TestCase):
         self.assertRedirects(response, reverse("custom_auth:login"))
         self.assertNotIn("_auth_user_id", self.client.session)
 
+    def test_login_page_renders_form(self):
+        response = self.client.get(reverse("custom_auth:login"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'lang="uk"')
+        self.assertContains(response, 'name="username"')
+        self.assertContains(response, 'name="password"')
+        self.assertContains(response, "Увійти")
+
+    def test_login_with_invalid_password_shows_error(self):
+        User.objects.create_user(
+            username="alice", email="alice@example.com", password="StrongPass123"
+        )
+
+        response = self.client.post(
+            reverse("custom_auth:login"),
+            {"username": "alice", "password": "wrong-password"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_login_redirects_authenticated_user(self):
+        user = User.objects.create_user(
+            username="alice", email="alice@example.com", password="StrongPass123"
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("custom_auth:login"))
+
+        self.assertRedirects(response, reverse("custom_auth:profile"))
+
+    def test_login_respects_next_parameter(self):
+        User.objects.create_user(
+            username="alice", email="alice@example.com", password="StrongPass123"
+        )
+        next_url = reverse("builder:resume_list")
+        login_url = reverse("custom_auth:login")
+
+        response = self.client.post(
+            f"{login_url}?next={next_url}",
+            {"username": "alice", "password": "StrongPass123"},
+        )
+
+        self.assertRedirects(response, next_url)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_login_ignores_external_next_parameter(self):
+        User.objects.create_user(
+            username="alice", email="alice@example.com", password="StrongPass123"
+        )
+        login_url = reverse("custom_auth:login")
+
+        response = self.client.post(
+            f"{login_url}?next=https://evil.example.com/",
+            {"username": "alice", "password": "StrongPass123"},
+        )
+
+        self.assertRedirects(response, reverse("custom_auth:profile"))
+
+    def test_logout_requires_post(self):
+        user = User.objects.create_user(
+            username="bob", email="bob@example.com", password="StrongPass123"
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("custom_auth:logout"))
+
+        self.assertEqual(response.status_code, 405)
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_header_shows_logout_form_for_authenticated_user(self):
+        user = User.objects.create_user(
+            username="carol", email="carol@example.com", password="StrongPass123"
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("custom_auth:profile"))
+        logout_url = reverse("custom_auth:logout")
+
+        self.assertContains(response, f'action="{logout_url}"')
+        self.assertContains(response, "Вийти")
+
+    def test_header_shows_auth_links_for_anonymous_user(self):
+        response = self.client.get(reverse("custom_auth:login"))
+        register_url = reverse("custom_auth:register")
+        logout_url = reverse("custom_auth:logout")
+
+        self.assertContains(response, f'href="{register_url}"')
+        self.assertNotContains(response, logout_url)
+
     def test_profile_requires_login(self):
         response = self.client.get(reverse("custom_auth:profile"))
 
