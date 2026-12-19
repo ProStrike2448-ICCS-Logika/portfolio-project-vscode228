@@ -20,6 +20,11 @@ class RegisterView(CreateView):
     template_name = "custom_auth/register.html"
     form_class = CustomUserCreationForm
 
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect(settings.LOGIN_REDIRECT_URL)
+        return super().dispatch(request, *args, **kwargs)
+
     def form_valid(self, form):
         user = form.save()
         login(self.request, user)

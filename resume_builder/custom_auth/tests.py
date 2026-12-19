@@ -42,6 +42,102 @@ class AuthViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("email", response.context["form"].errors)
 
+    def test_register_rejects_duplicate_email_with_different_case(self):
+        User.objects.create_user(
+            username="existing", email="same@example.com", password="StrongPass123"
+        )
+
+        response = self.client.post(
+            reverse("custom_auth:register"),
+            {
+                "username": "another",
+                "email": "Same@Example.com",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("email", response.context["form"].errors)
+        self.assertContains(response, "вже існує")
+        self.assertEqual(
+            User.objects.filter(email__iexact="same@example.com").count(), 1
+        )
+
+    def test_register_page_renders_form(self):
+        response = self.client.get(reverse("custom_auth:register"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'lang="uk"')
+        self.assertContains(response, "Створити обліковий запис")
+        self.assertEqual(
+            set(response.context["form"].fields),
+            {
+                "username",
+                "email",
+                "first_name",
+                "last_name",
+                "password1",
+                "password2",
+            },
+        )
+
+    def test_register_normalizes_email_to_lowercase(self):
+        response = self.client.post(
+            reverse("custom_auth:register"),
+            {
+                "username": "newuser",
+                "email": "New.User@Example.COM",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+            },
+        )
+
+        self.assertRedirects(response, reverse("custom_auth:profile"))
+        user = User.objects.get(username="newuser")
+        self.assertEqual(user.email, "new.user@example.com")
+
+    def test_register_rejects_mismatched_passwords(self):
+        response = self.client.post(
+            reverse("custom_auth:register"),
+            {
+                "username": "newuser",
+                "email": "new@example.com",
+                "password1": "StrongPass123",
+                "password2": "OtherPass123",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("password2", response.context["form"].errors)
+        self.assertFalse(User.objects.filter(username="newuser").exists())
+
+    def test_register_accepts_any_password(self):
+        response = self.client.post(
+            reverse("custom_auth:register"),
+            {
+                "username": "shortpass",
+                "email": "short@example.com",
+                "password1": "1",
+                "password2": "1",
+            },
+        )
+
+        self.assertRedirects(response, reverse("custom_auth:profile"))
+        user = User.objects.get(username="shortpass")
+        self.assertTrue(user.check_password("1"))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+
+    def test_register_redirects_authenticated_user(self):
+        user = User.objects.create_user(
+            username="logged", email="logged@example.com", password="StrongPass123"
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("custom_auth:register"))
+
+        self.assertRedirects(response, reverse("custom_auth:profile"))
+
     def test_login_authenticates_user(self):
         User.objects.create_user(
             username="alice", email="alice@example.com", password="StrongPass123"
