@@ -9,7 +9,9 @@ from django.views.generic import (
     ListView,
     UpdateView,
 )
+from rest_framework import generics, permissions
 
+from . import serializers
 from .forms import EducationForm, ExperienceForm, ResumeForm, SkillForm
 from .models import Education, Experience, Resume, Skill
 
@@ -186,3 +188,22 @@ class SkillDeleteView(ResumeRelatedMixin, DeleteView):
     model = Skill
     template_name = "builder/entity_confirm_delete.html"
     title = "Видалення навички"
+
+
+class ResumeListAPI(generics.ListCreateAPIView):
+    serializer_class = serializers.ResumeSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Resume.objects.filter(user=self.request.user).order_by("-id")
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+class ResumeDetailAPI(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = serializers.ResumeSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Resume.objects.filter(user=self.request.user)

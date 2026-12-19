@@ -208,3 +208,177 @@ class ResumeCrudTests(TestCase):
 
         self.assertFalse(Experience.objects.filter(pk=experience.pk).exists())
         self.assertRedirects(response, resume.get_absolute_url())
+
+
+class ResumeApiTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="apiuser",
+            email="api@example.com",
+            password="StrongPass123",
+        )
+        self.other = User.objects.create_user(
+            username="otheruser",
+            email="other@example.com",
+            password="StrongPass123",
+        )
+        self.resume = Resume.objects.create(
+            user=self.user,
+            title="API резюме",
+            full_name="Іван Петренко",
+            profession="Python-розробник",
+        )
+        self.foreign_resume = Resume.objects.create(
+            user=self.other,
+            title="Чуже API резюме",
+            full_name="Інший Користувач",
+            profession="Дизайнер",
+        )
+        self.list_url = reverse("builder:api_resume_list")
+
+    def detail_url(self, pk):
+        return reverse("builder:api_resume_detail", kwargs={"pk": pk})
+
+    def test_api_requires_authentication(self):
+        urls = [
+            ("get", self.list_url),
+            ("post", self.list_url),
+            ("get", self.detail_url(self.resume.pk)),
+            ("put", self.detail_url(self.resume.pk)),
+            ("patch", self.detail_url(self.resume.pk)),
+            ("delete", self.detail_url(self.resume.pk)),
+        ]
+
+        for method, url in urls:
+            with self.subTest(method=method, url=url):
+                response = getattr(self.client, method)(url, content_type="application/json")
+
+                self.assertIn(response.status_code, (401, 403))
+
+        self.assertTrue(Resume.objects.filter(pk=self.resume.pk).exists())
+
+    def test_api_list_returns_only_own_resumes(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(self.list_url)
+
+        self.assertEqual(response.status_code, 200)
+        titles = [item["title"] for item in response.json()]
+        self.assertEqual(titles, ["API резюме"])
+
+    def test_api_detail_returns_own_resume(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(self.detail_url(self.resume.pk))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["title"], "API резюме")
+
+    def test_api_detail_of_foreign_resume_returns_404(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(self.detail_url(self.foreign_resume.pk))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_api_create_assigns_current_user_and_ignores_sent_user(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            self.list_url,
+            {
+                "user": self.other.pk,
+                "title": "Нове API резюме",
+                "full_name": "Іван Петренко",
+                "profession": "Python-розробник",
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        created = Resume.objects.get(title="Нове API резюме")
+        self.assertEqual(created.user, self.user)
+        self.assertEqual(response.json()["user"], self.user.pk)
+
+    def test_api_create_validates_required_fields(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            self.list_url,
+            {"title": "Без ПІБ"},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("full_name", response.json())
+        self.assertIn("profession", response.json())
+        self.assertFalse(Resume.objects.filter(title="Без ПІБ").exists())
+
+    def test_api_update_own_resume(self):
+        self.client.force_login(self.user)
+
+        response = self.client.patch(
+            self.detail_url(self.resume.pk),
+            {"profession": "Senior Python-розробник"},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.resume.refresh_from_db()
+        self.assertEqual(self.resume.profession, "Senior Python-розробник")
+
+    def test_api_update_cannot_change_owner(self):
+        self.client.force_login(self.user)
+
+        response = self.client.patch(
+            self.detail_url(self.resume.pk),
+            {"user": self.other.pk},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.resume.refresh_from_db()
+        self.assertEqual(self.resume.user, self.user)
+
+    def test_api_put_updates_own_resume(self):
+        self.client.force_login(self.user)
+
+        response = self.client.put(
+            self.detail_url(self.resume.pk),
+            {
+                "title": "Оновлене резюме",
+                "full_name": "Іван Петренко",
+                "profession": "Python-розробник",
+                "phone": "",
+                "email": "",
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.resume.refresh_from_db()
+        self.assertEqual(self.resume.title, "Оновлене резюме")
+
+    def test_api_cannot_modify_or_delete_foreign_resume(self):
+        self.client.force_login(self.user)
+
+        patch_response = self.client.patch(
+            self.detail_url(self.foreign_resume.pk),
+            {"title": "Зламано"},
+            content_type="application/json",
+        )
+        delete_response = self.client.delete(self.detail_url(self.foreign_resume.pk))
+
+        self.assertEqual(patch_response.status_code, 404)
+        self.assertEqual(delete_response.status_code, 404)
+        self.foreign_resume.refresh_from_db()
+        self.assertEqual(self.foreign_resume.title, "Чуже API резюме")
+
+    def test_api_delete_own_resume(self):
+        self.client.force_login(self.user)
+
+        response = self.client.delete(self.detail_url(self.resume.pk))
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Resume.objects.filter(pk=self.resume.pk).exists())
+        self.assertTrue(Resume.objects.filter(pk=self.foreign_resume.pk).exists())

@@ -64,4 +64,10 @@ urlpatterns = [
         views.SkillDeleteView.as_view(),
         name="skill_delete",
     ),
+    path("api/resumes/", views.ResumeListAPI.as_view(), name="api_resume_list"),
+    path(
+        "api/resumes/<int:pk>/",
+        views.ResumeDetailAPI.as_view(),
+        name="api_resume_detail",
+    ),
 ]
