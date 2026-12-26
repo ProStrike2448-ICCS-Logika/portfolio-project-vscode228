@@ -79,6 +79,39 @@ class DashboardViewTests(TestCase):
         self.assertNotContains(response, "Чуже резюме")
 
 
+class ResumeListPageTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="listuser",
+            email="list@example.com",
+            password="StrongPass123",
+        )
+        self.resume = Resume.objects.create(
+            user=self.user,
+            title="Моє резюме",
+            full_name="Іван Петренко",
+            profession="Python-розробник",
+        )
+        self.client.force_login(self.user)
+
+    def test_resume_list_access(self):
+        res = self.client.get(reverse("builder:resume_list"))
+
+        self.assertEqual(res.status_code, 200)
+        self.assertTemplateUsed(res, "builder/resume_list.html")
+        self.assertContains(res, "Моє резюме")
+
+    def test_resume_list_ajax(self):
+        res = self.client.get(
+            reverse("builder:resume_list"), HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+        )
+
+        self.assertEqual(res.status_code, 200)
+        self.assertTemplateUsed(res, "builder/resume_list_partial.html")
+        self.assertTemplateNotUsed(res, "builder/resume_list.html")
+        self.assertContains(res, "Моє резюме")
+
+
 class ResumeCrudTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(

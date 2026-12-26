@@ -47,6 +47,11 @@ class ResumeListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         return Resume.objects.filter(user=self.request.user).order_by("-id")
 
+    def get_template_names(self):
+        if self.request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return ["builder/resume_list_partial.html"]
+        return [self.template_name]
+
 
 class ResumeCreateView(LoginRequiredMixin, CreateView):
     model = Resume
