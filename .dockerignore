@@ -1,0 +1,17 @@
+.env
+.env.*
+**/.env
+.venv/
+**/__pycache__/
+**/*.py[cod]
+.vscode/
+.idea/
+.git/
+.gitignore
+**/*.db
+**/*.sqlite3
+**/media/
+**/staticfiles/
+README.md
+Dockerfile*
+.dockerignore
